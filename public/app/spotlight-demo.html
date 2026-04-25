@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlight Tour Demo — Lesson Teacher</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif;background:#080e1a;color:#fff;min-height:100vh}
+  .demo-bar{background:linear-gradient(135deg,#3b82f6,#8b5cf6);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+  .demo-bar h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:1rem;font-weight:800}
+  .demo-bar .demo-buttons{display:flex;gap:8px;flex-wrap:wrap}
+  .demo-bar button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 14px;border-radius:100px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .2s}
+  .demo-bar button:hover{background:rgba(255,255,255,.25)}
+  .demo-bar button.primary{background:#fff;color:#1d4ed8}
+
+  /* === Replicas of real exam-centre layout (so the tour can find them) === */
+  .ec-wrap{padding:30px 5vw;max-width:1100px;margin:0 auto}
+  .ec-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;margin-bottom:18px}
+  .ec-topbar-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1rem}
+  .ec-topbar-right{display:flex;align-items:center;gap:8px}
+  .ec-timer-chip{padding:6px 14px;border-radius:100px;background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.4);font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#fca5a5;font-weight:700}
+  .ec-score-chip{padding:6px 14px;border-radius:100px;background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.4);font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#6ee7b7;font-weight:700}
+  .ec-home-btn{padding:7px 14px;border-radius:100px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .ec-body{}
+  .ec-step-hdr{text-align:center;margin-bottom:24px}
+  .ec-step-title{font-family:'Bricolage Grotesque',sans-serif;font-size:1.6rem;font-weight:900;margin:0 0 8px}
+  .ec-step-sub{margin:0;color:rgba(255,255,255,.55);font-size:.92rem}
+  .ec-board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .ec-board-card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;text-align:left;cursor:pointer;color:#fff;font-family:inherit;transition:all .2s}
+  .ec-board-card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
+  .ec-board-waec{box-shadow:0 0 0 1px rgba(245,158,11,.2)}
+  .ec-board-jamb{box-shadow:0 0 0 1px rgba(59,130,246,.2)}
+  .ec-board-badge{display:inline-block;padding:4px 10px;border-radius:8px;background:rgba(245,158,11,.2);color:#fcd34d;font-weight:800;font-size:.72rem;letter-spacing:.05em;margin-bottom:10px}
+  .ec-badge-jamb{background:rgba(59,130,246,.2);color:#93c5fd}
+  .ec-badge-neco{background:rgba(16,185,129,.2);color:#6ee7b7}
+  .ec-board-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.05rem;margin-bottom:6px}
+  .ec-board-full{font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:12px}
+  .ec-board-pill{display:inline-block;padding:3px 10px;border-radius:100px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.7rem;font-weight:700;color:rgba(255,255,255,.7)}
+  .ec-board-meta{font-size:.72rem;color:rgba(255,255,255,.4);margin-top:14px}
+  .ec-subj-search-wrap{position:relative;max-width:360px;margin:18px auto 0}
+  .ec-subj-search{width:100%;padding:11px 16px 11px 38px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;font-family:inherit;font-size:.88rem;box-sizing:border-box;outline:none}
+  .ec-search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.5}
+  .info-strip{margin:24px auto 0;max-width:680px;padding:14px 18px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:14px;font-size:.85rem;color:rgba(255,255,255,.75);text-align:center}
+
+  /* Provide a fake .page wrapper so the script's page detection works */
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <h1>🎯 Spotlight Tour Demo — see how the help works</h1>
+  <div class="demo-buttons">
+    <button class="primary" onclick="window.openLtTour('exam-centre')">▶ Start Exam Centre tour</button>
+    <button onclick="window.openLtTour('exam-centre', {skipIntro:true})">Skip intro, jump in</button>
+    <button onclick="resetSeen()">Reset "don't show again"</button>
+  </div>
+</div>
+
+<!-- Fake exam-centre page (matches real selectors so the tour finds them) -->
+<div class="page active" id="pg-exam">
+  <div class="ec-wrap">
+    <div class="ec-topbar">
+      <div class="ec-topbar-title" id="ecTopTitle">Exam Centre</div>
+      <div class="ec-topbar-right">
+        <div class="ec-timer-chip" id="examTimer">⏱ 50:00</div>
+        <div class="ec-score-chip" id="examScoreChip">87% · 13/15</div>
+        <button class="ec-home-btn" onclick="alert('Exit clicked')">← Exit Exam</button>
+      </div>
+    </div>
+
+    <div class="ec-body" id="ecBody">
+      <div class="ec-step-hdr">
+        <h2 class="ec-step-title">Choose Your Exam</h2>
+        <p class="ec-step-sub">Select the examination board you are preparing for</p>
+      </div>
+
+      <div class="ec-board-grid">
+        <button class="ec-board-card ec-board-waec">
+          <div class="ec-board-badge">WAEC</div>
+          <div class="ec-board-name">WAEC / WASSCE</div>
+          <div class="ec-board-full">West African Senior School Certificate Examination — Nigeria's primary O'Level qualification</div>
+          <div class="ec-board-pill">⭐ Most Popular</div>
+          <div class="ec-board-meta">18 subjects · 2015–2023 · May/June &amp; GCE</div>
+        </button>
+        <button class="ec-board-card">
+          <div class="ec-board-badge ec-badge-neco">NECO</div>
+          <div class="ec-board-name">NECO / SSCE</div>
+          <div class="ec-board-full">National Examinations Council — Recognised across all 36 states of Nigeria</div>
+          <div class="ec-board-pill">NECO Format</div>
+          <div class="ec-board-meta">15 subjects · 2015–2023 · June/July</div>
+        </button>
+        <button class="ec-board-card ec-board-jamb">
+          <div class="ec-board-badge ec-badge-jamb">JAMB</div>
+          <div class="ec-board-name">JAMB / UTME</div>
+          <div class="ec-board-full">Joint Admissions and Matriculation Board — Required for university admission in Nigeria</div>
+          <div class="ec-board-pill">CBT Style</div>
+          <div class="ec-board-meta">16 subjects · CBT format · 4 subjects combo</div>
+        </button>
+      </div>
+
+      <div class="ec-subj-search-wrap">
+        <span class="ec-search-ico">🔍</span>
+        <input type="text" id="ecSubjSearch" class="ec-subj-search" placeholder="Search subjects…">
+      </div>
+
+      <div class="info-strip">
+        💡 Hit the floating <strong>?</strong> button (bottom-left) any time to start the tour. It will dim the page and walk you through each tool with a glowing ring around it.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/tour-0.js"></script>
+<script>
+  function resetSeen(){
+    Object.keys(localStorage).filter(k => k.startsWith('lt_help_seen_v3_')).forEach(k => localStorage.removeItem(k));
+    alert('"Don\'t show again" flags cleared. Refresh to test first-visit auto-show.');
+  }
+  // Auto-attach the FAB for this demo (the watcher does this on page load)
+</script>
+
+</body>
+</html>
